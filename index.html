@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE ORDINARY — Ingredient Lab</title>
+  <style>
+    /* ── Reset & Base ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black:   #0a0a0a;
+      --white:   #f5f5f0;
+      --grey-1:  #e8e8e3;
+      --grey-2:  #b0b0a8;
+      --grey-3:  #6a6a62;
+      --accent:  #c8a97e;   /* subtle warm gold – The Ordinary label stripe */
+      --correct: #4a7c59;
+      --wrong:   #8b3a3a;
+      --font:    'Helvetica Neue', Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--white);
+      color: var(--black);
+      font-family: var(--font);
+      font-size: 14px;
+      letter-spacing: 0.03em;
+    }
+
+    /* ── Screens ──────────────────────────────────────────────── */
+    .screen { display: none; min-height: 100vh; flex-direction: column; }
+    .screen.active { display: flex; }
+
+    /* ── Nav bar ──────────────────────────────────────────────── */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 32px;
+      border-bottom: 1px solid var(--black);
+    }
+    .brand {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+    }
+    .nav-sub {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--grey-3);
+      text-transform: uppercase;
+    }
+
+    /* ── Typography ───────────────────────────────────────────── */
+    h1 { font-size: 13px; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; }
+    h2 { font-size: 11px; font-weight: 700; letter-spacing: 0.25em; text-transform: uppercase; }
+    p  { font-size: 13px; line-height: 1.65; color: var(--grey-3); }
+
+    /* ── Buttons ──────────────────────────────────────────────── */
+    .btn {
+      display: inline-block;
+      padding: 12px 32px;
+      font-family: var(--font);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: 1px solid var(--black);
+      background: var(--black);
+      color: var(--white);
+      transition: background 0.15s, color 0.15s;
+    }
+    .btn:hover { background: var(--grey-3); border-color: var(--grey-3); }
+    .btn.outline {
+      background: transparent;
+      color: var(--black);
+    }
+    .btn.outline:hover { background: var(--grey-1); }
+    .btn:disabled { opacity: 0.35; cursor: default; pointer-events: none; }
+
+    /* ── Progress bar ─────────────────────────────────────────── */
+    .progress-wrap {
+      height: 2px;
+      background: var(--grey-1);
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--black);
+      transition: width 0.35s ease;
+    }
+
+    /* ════════════════════════════════════════════════════════════
+       SCREEN 0 – LANDING
+       ════════════════════════════════════════════════════════════ */
+    #screen-landing {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 64px 24px;
+    }
+    .landing-logo {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .landing-sub {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--grey-3);
+      text-transform: uppercase;
+      margin-bottom: 48px;
+    }
+    .landing-title {
+      font-size: clamp(28px, 5vw, 56px);
+      font-weight: 300;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      line-height: 1.1;
+      margin-bottom: 24px;
+    }
+    .landing-title span { font-weight: 700; }
+    .landing-desc {
+      max-width: 420px;
+      margin: 0 auto 48px;
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--grey-3);
+    }
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1px;
+      background: var(--black);
+      border: 1px solid var(--black);
+      max-width: 680px;
+      margin: 0 auto 48px;
+      text-align: left;
+    }
+    .mode-card {
+      background: var(--white);
+      padding: 28px 24px;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .mode-card:hover { background: var(--grey-1); }
+    .mode-card.selected { background: var(--black); color: var(--white); }
+    .mode-card.selected .mode-label,
+    .mode-card.selected .mode-name,
+    .mode-card.selected .mode-desc { color: inherit; }
+    .mode-label {
+      font-size: 9px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--grey-3);
+      margin-bottom: 8px;
+    }
+    .mode-name {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .mode-desc {
+      font-size: 11px;
+      line-height: 1.6;
+      color: var(--grey-3);
+    }
+
+    /* ════════════════════════════════════════════════════════════
+       SCREEN 1 – INGREDIENT MATCH
+       (Drag/click ingredient → correct skin concern)
+       ════════════════════════════════════════════════════════════ */
+    #screen-match { padding: 0; }
+    .game-layout {
+      display: flex;
+      flex: 1;
+      gap: 0;
+    }
+    .panel {
+      flex: 1;
+      padding: 32px 28px;
+      border-right: 1px solid var(--grey-1);
+    }
+    .panel:last-child { border-right: none; }
+    .panel-title {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--grey-3);
+      margin-bottom: 20px;
+    }
+
+    /* ingredient chips */
+    .ingredient-list { display: flex; flex-direction: column; gap: 8px; }
+    .ingredient-chip {
+      padding: 10px 14px;
+      border: 1px solid var(--grey-2);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: grab;
+      background: var(--white);
+      transition: background 0.1s, opacity 0.15s;
+      user-select: none;
+    }
+    .ingredient-chip:hover { background: var(--grey-1); }
+    .ingredient-chip.dragging { opacity: 0.4; }
+    .ingredient-chip.used {
+      opacity: 0.25;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    /* concern slots */
+    .concern-list { display: flex; flex-direction: column; gap: 10px; }
+    .concern-slot {
+      padding: 14px 16px;
+      border: 1px dashed var(--grey-2);
+      min-height: 56px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .concern-slot.drag-over {
+      border-color: var(--black);
+      background: var(--grey-1);
+    }
+    .concern-slot.correct { border-color: var(--correct); border-style: solid; background: #edf4f0; }
+    .concern-slot.wrong   { border-color: var(--wrong);   border-style: solid; background: #f9eded; animation: shake 0.3s; }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      25%      { transform: translateX(-6px); }
+      75%      { transform: translateX(6px); }
+    }
+    .concern-name {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .concern-hint {
+      font-size: 10px;
+      color: var(--grey-3);
+      line-height: 1.5;
+    }
+    .concern-answer {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    /* ════════════════════════════════════════════════════════════
+       SCREEN 2 – ROUTINE SORTER
+       (Arrange products in correct AM / PM layering order)
+       ════════════════════════════════════════════════════════════ */
+    #screen-sort { padding: 0; }
+    .sort-header {
+      padding: 24px 32px;
+      border-bottom: 1px solid var(--grey-1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sort-body {
+      display: flex;
+      flex: 1;
+      gap: 0;
+    }
+    .sort-shelf {
+      flex: 1;
+      padding: 28px 24px;
+      border-right: 1px solid var(--grey-1);
+    }
+    .sort-shelf:last-child { border-right: none; }
+    .shelf-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--grey-3);
+      margin-bottom: 16px;
+    }
+
+    /* product bottle card */
+    .bottle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 200px;
+    }
+    .bottle-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--grey-2);
+      background: var(--white);
+      cursor: grab;
+      transition: background 0.1s, box-shadow 0.1s;
+      user-select: none;
+    }
+    .bottle-card:hover { background: var(--grey-1); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .bottle-card.dragging { opacity: 0.35; }
+    .bottle-card.drag-over-top    { border-top-color: var(--black); border-top-width: 2px; }
+    .bottle-card.drag-over-bottom { border-bottom-color: var(--black); border-bottom-width: 2px; }
+    .bottle-icon {
+      width: 28px;
+      height: 44px;
+      background: var(--black);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .bottle-icon::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 10px;
+      height: 8px;
+      background: var(--grey-3);
+      border-radius: 2px 2px 0 0;
+    }
+    .bottle-icon .stripe {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background: var(--accent);
+    }
+    .bottle-info { flex: 1; }
+    .bottle-name {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      line-height: 1.3;
+    }
+    .bottle-type {
+      font-size: 9px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--grey-3);
+      margin-top: 2px;
+    }
+    .step-number {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--grey-2);
+      width: 20px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    /* drop zone stripe between items */
+    .drop-zone {
+      height: 4px;
+      background: transparent;
+      transition: background 0.1s, height 0.1s;
+    }
+    .drop-zone.active { height: 12px; background: var(--grey-1); border: 1px dashed var(--black); }
+
+    /* ════════════════════════════════════════════════════════════
+       SCREEN 3 – INGREDIENT QUIZ
+       (Multiple choice ingredient knowledge)
+       ════════════════════════════════════════════════════════════ */
+    #screen-quiz { align-items: center; justify-content: center; padding: 48px 24px; }
+    .quiz-wrap { max-width: 560px; width: 100%; }
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--grey-3);
+    }
+    .quiz-q {
+      font-size: 18px;
+      font-weight: 300;
+      letter-spacing: 0.04em;
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+    .quiz-product {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--grey-3);
+      margin-bottom: 28px;
+    }
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .quiz-opt {
+      padding: 16px 14px;
+      border: 1px solid var(--grey-2);
+      font-family: var(--font);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-align: left;
+      cursor: pointer;
+      background: var(--white);
+      transition: background 0.1s, border-color 0.1s;
+    }
+    .quiz-opt:hover:not(:disabled) { background: var(--grey-1); border-color: var(--black); }
+    .quiz-opt.correct { background: #edf4f0; border-color: var(--correct); color: var(--correct); }
+    .quiz-opt.wrong   { background: #f9eded; border-color: var(--wrong);   color: var(--wrong);   }
+    .quiz-opt:disabled { cursor: default; }
+    .quiz-feedback {
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--grey-3);
+      min-height: 48px;
+      margin-bottom: 20px;
+    }
+    .quiz-score-bar {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 28px;
+    }
+    .score-pip {
+      flex: 1;
+      height: 4px;
+      background: var(--grey-1);
+      border-radius: 2px;
+    }
+    .score-pip.correct { background: var(--correct); }
+    .score-pip.wrong   { background: var(--wrong); }
+
+    /* ════════════════════════════════════════════════════════════
+       SCREEN 4 – RESULTS
+       ════════════════════════════════════════════════════════════ */
+    #screen-results {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 64px 24px;
+    }
+    .result-score {
+      font-size: clamp(56px, 10vw, 96px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      margin: 24px 0 8px;
+    }
+    .result-label {
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--grey-3);
+      margin-bottom: 32px;
+    }
+    .result-badge {
+      display: inline-block;
+      padding: 10px 24px;
+      border: 1px solid var(--black);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      margin-bottom: 40px;
+    }
+    .result-recs {
+      max-width: 480px;
+      text-align: left;
+      margin: 0 auto 40px;
+    }
+    .result-rec-title {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--grey-3);
+      margin-bottom: 12px;
+    }
+    .rec-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--grey-1);
+    }
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--black);
+      flex-shrink: 0;
+    }
+    .rec-text { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+    .rec-sub  { font-size: 10px; color: var(--grey-3); margin-top: 2px; }
+    .btn-row  { display: flex; gap: 12px; justify-content: center; }
+
+    /* ── Utilities ────────────────────────────────────────────── */
+    .mt8  { margin-top: 8px; }
+    .mt16 { margin-top: 16px; }
+    .mt24 { margin-top: 24px; }
+    .mb8  { margin-bottom: 8px; }
+    .mb16 { margin-bottom: 16px; }
+    .flex-end { display: flex; justify-content: flex-end; padding: 16px 32px; gap: 12px; border-top: 1px solid var(--grey-1); }
+    .score-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--grey-3);
+    }
+
+    /* responsive tweaks */
+    @media (max-width: 640px) {
+      .game-layout, .sort-body { flex-direction: column; }
+      .panel { border-right: none; border-bottom: 1px solid var(--grey-1); }
+      .sort-shelf { border-right: none; border-bottom: 1px solid var(--grey-1); }
+      .quiz-options { grid-template-columns: 1fr; }
+      nav { padding: 14px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════════
+     SCREEN 0 – LANDING
+     ══════════════════════════════════════════════════════════════ -->
+<section id="screen-landing" class="screen active">
+  <nav>
+    <span class="brand">The Ordinary</span>
+    <span class="nav-sub">Ingredient Lab — Interactive</span>
+  </nav>
+
+  <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:48px 24px;">
+    <div class="landing-logo">The Ordinary</div>
+    <div class="landing-sub">Deciem — Toronto, Canada</div>
+
+    <div class="landing-title">
+      Know your<br><span>Ingredients.</span>
+    </div>
+
+    <p class="landing-desc">
+      Three challenges. One formula. Test your knowledge of The Ordinary's
+      clinical formulations — from ingredient matching to routine layering.
+    </p>
+
+    <div class="mode-grid" id="mode-grid">
+      <div class="mode-card selected" data-mode="match">
+        <div class="mode-label">Game 01</div>
+        <div class="mode-name">Ingredient Match</div>
+        <div class="mode-desc">Drag each ingredient to the skin concern it targets.</div>
+      </div>
+      <div class="mode-card" data-mode="sort">
+        <div class="mode-label">Game 02</div>
+        <div class="mode-name">Routine Sorter</div>
+        <div class="mode-desc">Arrange products in the correct layering order.</div>
+      </div>
+      <div class="mode-card" data-mode="quiz">
+        <div class="mode-label">Game 03</div>
+        <div class="mode-name">Ingredient Quiz</div>
+        <div class="mode-desc">10 questions on concentrations, functions &amp; pairing rules.</div>
+      </div>
+    </div>
+
+    <button class="btn" id="btn-start">Begin Game</button>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     SCREEN 1 – INGREDIENT MATCH
+     ══════════════════════════════════════════════════════════════ -->
+<section id="screen-match" class="screen">
+  <nav>
+    <span class="brand">The Ordinary</span>
+    <span class="nav-sub score-tag" id="match-score-nav">0 / 8 Matched</span>
+  </nav>
+  <div class="progress-wrap"><div class="progress-fill" id="match-progress" style="width:0%"></div></div>
+
+  <div class="game-layout" style="flex:1;">
+    <div class="panel">
+      <div class="panel-title">Ingredients — drag to match</div>
+      <div class="ingredient-list" id="ingredient-list"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Skin Concerns — drop here</div>
+      <div class="concern-list" id="concern-list"></div>
+    </div>
+  </div>
+
+  <div class="flex-end">
+    <button class="btn outline" onclick="goLanding()">← Back</button>
+    <button class="btn" id="btn-match-done" disabled onclick="finishMatch()">See Results</button>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     SCREEN 2 – ROUTINE SORTER
+     ══════════════════════════════════════════════════════════════ -->
+<section id="screen-sort" class="screen">
+  <nav>
+    <span class="brand">The Ordinary</span>
+    <span class="nav-sub">Routine Sorter</span>
+  </nav>
+  <div class="progress-wrap"><div class="progress-fill" id="sort-progress" style="width:0%"></div></div>
+
+  <div class="sort-header">
+    <div>
+      <h2>Layer in the correct order</h2>
+      <p style="margin-top:4px; font-size:11px;">Thinnest → thickest texture. Drag products into the right sequence.</p>
+    </div>
+    <span class="score-tag" id="sort-score-nav">0 correct</span>
+  </div>
+
+  <div class="sort-body" style="flex:1;">
+    <div class="sort-shelf">
+      <div class="shelf-label">Product Shelf — drag from here</div>
+      <div class="bottle-list" id="sort-shelf"></div>
+    </div>
+    <div class="sort-shelf">
+      <div class="shelf-label">Your Routine — arrange below</div>
+      <div class="bottle-list" id="sort-routine"></div>
+    </div>
+  </div>
+
+  <div class="flex-end">
+    <button class="btn outline" onclick="goLanding()">← Back</button>
+    <button class="btn" id="btn-sort-check" onclick="checkSort()">Check Order</button>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     SCREEN 3 – INGREDIENT QUIZ
+     ══════════════════════════════════════════════════════════════ -->
+<section id="screen-quiz" class="screen">
+  <div class="quiz-wrap">
+    <nav style="border-bottom:none; padding:0 0 24px;">
+      <span class="brand">The Ordinary</span>
+      <button class="btn outline" onclick="goLanding()" style="padding:8px 16px; font-size:9px;">← Back</button>
+    </nav>
+
+    <div class="quiz-meta">
+      <span id="quiz-counter">Question 1 of 10</span>
+      <span id="quiz-score-tag">Score: 0</span>
+    </div>
+
+    <div class="quiz-score-bar" id="quiz-score-bar"></div>
+
+    <div class="progress-wrap mb16"><div class="progress-fill" id="quiz-progress" style="width:10%"></div></div>
+
+    <div class="quiz-q" id="quiz-question"></div>
+    <div class="quiz-product" id="quiz-product"></div>
+    <div class="quiz-options" id="quiz-options"></div>
+    <div class="quiz-feedback" id="quiz-feedback"></div>
+
+    <button class="btn" id="btn-quiz-next" disabled onclick="nextQuestion()">Next →</button>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     SCREEN 4 – RESULTS
+     ══════════════════════════════════════════════════════════════ -->
+<section id="screen-results" class="screen">
+  <nav>
+    <span class="brand">The Ordinary</span>
+    <span class="nav-sub">Results</span>
+  </nav>
+
+  <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:48px 24px;">
+    <div style="font-size:10px; letter-spacing:0.3em; text-transform:uppercase; color:var(--grey-3);">Game Complete</div>
+    <div class="result-score" id="result-score">—</div>
+    <div class="result-label" id="result-label">Points</div>
+    <div class="result-badge" id="result-badge">Formulation Novice</div>
+
+    <div class="result-recs">
+      <div class="result-rec-title">Recommended For You</div>
+      <div id="result-recs-list"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn outline" onclick="goLanding()">Play Again</button>
+      <button class="btn" onclick="shareResult()">Share Result</button>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════════
+     GAME LOGIC
+     ══════════════════════════════════════════════════════════════ -->
+<script>
+"use strict";
+
+/* ─── Global state ─────────────────────────────────────────── */
+let activeMode   = 'match';
+let totalScore   = 0;
+let matchScore   = 0;
+let sortScore    = 0;
+let quizScore    = 0;
+let quizIndex    = 0;
+let quizAnswered = new Array(10).fill(null); // true/false/null
+
+/* ─── Data ─────────────────────────────────────────────────── */
+const MATCH_DATA = [
+  { ingredient: 'Niacinamide 10%',           concern: 'Uneven Skin Tone', hint: 'Reduces the appearance of blemishes and congestion.' },
+  { ingredient: 'Hyaluronic Acid 2% + B5',   concern: 'Dehydration',      hint: 'Multi-depth hydration with surface plumping.' },
+  { ingredient: 'Retinol 1%',                concern: 'Signs of Ageing',  hint: 'Supports cell turnover and texture refinement.' },
+  { ingredient: 'Salicylic Acid 2%',         concern: 'Acne & Blemishes', hint: 'A BHA that exfoliates within the pore lining.' },
+  { ingredient: 'Alpha Arbutin 2% + HA',     concern: 'Dark Spots',       hint: 'Reduces the look of hyperpigmentation.' },
+  { ingredient: 'Caffeine Solution 5%',       concern: 'Eye Puffiness',    hint: 'Targets dark circles and puffiness under the eyes.' },
+  { ingredient: 'Glycolic Acid 7%',          concern: 'Dull Texture',     hint: 'An AHA toning solution for radiance and clarity.' },
+  { ingredient: 'Azelaic Acid Suspension 10%', concern: 'Redness',        hint: 'Helps reduce uneven skin tone and redness.' },
+];
+
+const SORT_PRODUCTS = [
+  { name: 'Hyaluronic Acid 2% + B5',       type: 'Serum',        order: 1, icon: '#111' },
+  { name: 'Niacinamide 10% + Zinc 1%',     type: 'Serum',        order: 2, icon: '#222' },
+  { name: 'Retinol 0.5% in Squalane',      type: 'Serum / Oil',  order: 3, icon: '#333' },
+  { name: 'Natural Moisturizing Factors',  type: 'Moisturiser',  order: 4, icon: '#444' },
+  { name: 'High-Adherence Silicone Primer',type: 'Primer',       order: 5, icon: '#555' },
+  { name: 'Mineral UV Filters SPF 30',     type: 'Sunscreen',    order: 6, icon: '#666' },
+];
+
+const QUIZ_QUESTIONS = [
+  {
+    q: 'What percentage of Niacinamide is found in The Ordinary\'s most popular serum?',
+    product: 'Niacinamide 10% + Zinc 1%',
+    options: ['2%', '5%', '10%', '15%'],
+    answer: 2,
+    fact: 'The Ordinary\'s iconic formula uses 10% Niacinamide — a concentration studied for reducing blemishes and balancing sebum.'
+  },
+  {
+    q: 'Which acid type is Glycolic Acid 7% Toning Solution?',
+    product: 'Glycolic Acid 7% Toning Solution',
+    options: ['BHA', 'AHA', 'PHA', 'LHA'],
+    answer: 1,
+    fact: 'Glycolic Acid is an Alpha Hydroxy Acid (AHA) derived from sugarcane. It exfoliates the skin\'s surface.'
+  },
+  {
+    q: 'What should you NOT layer directly with Vitamin C (L-Ascorbic Acid)?',
+    product: 'Vitamin C Suspension',
+    options: ['Hyaluronic Acid', 'Niacinamide', 'Squalane', 'Glycerin'],
+    answer: 1,
+    fact: 'Niacinamide and direct Vitamin C can potentially interact and reduce efficacy. Apply them at different times of day.'
+  },
+  {
+    q: 'The Ordinary\'s Hyaluronic Acid targets hydration at how many molecular weights?',
+    product: 'Hyaluronic Acid 2% + B5',
+    options: ['1', '2', '3', '5'],
+    answer: 2,
+    fact: '3 molecular weights of Hyaluronic Acid target the skin\'s surface, subsurface, and deeper layers simultaneously.'
+  },
+  {
+    q: 'Which of these is a BHA (Beta Hydroxy Acid)?',
+    product: 'Salicylic Acid 2% Solution',
+    options: ['Lactic Acid', 'Glycolic Acid', 'Salicylic Acid', 'Mandelic Acid'],
+    answer: 2,
+    fact: 'Salicylic Acid is oil-soluble and penetrates pores — making it ideal for congested, acne-prone skin.'
+  },
+  {
+    q: 'What is the base carrier of Retinol 0.5% in Squalane?',
+    product: 'Retinol 0.5% in Squalane',
+    options: ['Jojoba Oil', 'Rosehip Oil', 'Squalane', 'Argan Oil'],
+    answer: 2,
+    fact: 'Squalane is a lightweight, stable emollient derived from sugarcane. It helps minimise retinol irritation.'
+  },
+  {
+    q: 'In skincare layering, what is the general rule for serums?',
+    product: 'General Formulation Principle',
+    options: ['Thickest first', 'Thinnest first', 'Any order', 'Only one serum'],
+    answer: 1,
+    fact: 'Apply the thinnest consistency first so lighter formulas can penetrate before thicker ones seal the skin.'
+  },
+  {
+    q: 'What active targets the appearance of dark circles by constricting surface capillaries?',
+    product: 'Caffeine Solution 5% + EGCG',
+    options: ['Retinol', 'Caffeine', 'Niacinamide', 'Glycolic Acid'],
+    answer: 1,
+    fact: 'Caffeine has vasoconstrictive properties and is used in The Ordinary\'s eye treatment at a 5% concentration.'
+  },
+  {
+    q: 'Which The Ordinary formula uses peptides for anti-ageing?',
+    product: 'Buffet',
+    options: ['AHA 30% + BHA 2%', 'Buffet', 'Salicylic Acid 2%', 'Glycolic Acid 7%'],
+    answer: 1,
+    fact: '"Buffet" combines multiple peptide technologies in a single formula targeting multiple signs of ageing simultaneously.'
+  },
+  {
+    q: 'Azelaic Acid Suspension 10% is best known for addressing which concern?',
+    product: 'Azelaic Acid Suspension 10%',
+    options: ['Deep wrinkles', 'Sun protection', 'Redness & uneven tone', 'Large pores'],
+    answer: 2,
+    fact: 'Azelaic Acid is particularly effective for rosacea-prone skin, reducing redness and uneven tone at 10%.'
+  },
+];
+
+const RECOMMENDATIONS = [
+  { name: 'Niacinamide 10% + Zinc 1%',       sub: 'For blemish-prone & oily skin' },
+  { name: 'Hyaluronic Acid 2% + B5',          sub: 'For dehydrated skin of all types' },
+  { name: 'Retinol 0.5% in Squalane',         sub: 'For fine lines & texture' },
+  { name: 'Glycolic Acid 7% Toning Solution', sub: 'For dull, uneven texture' },
+  { name: 'Azelaic Acid Suspension 10%',      sub: 'For redness & rosacea' },
+  { name: 'Buffet Multi-Technology Peptides', sub: 'For comprehensive anti-ageing' },
+];
+
+/* ─── Screen routing ────────────────────────────────────────── */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function goLanding() {
+  resetAll();
+  showScreen('landing');
+}
+
+function resetAll() {
+  matchScore   = 0;
+  sortScore    = 0;
+  quizScore    = 0;
+  totalScore   = 0;
+  quizIndex    = 0;
+  quizAnswered = new Array(10).fill(null);
+}
+
+/* ─── Landing ───────────────────────────────────────────────── */
+document.querySelectorAll('.mode-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    activeMode = card.dataset.mode;
+  });
+});
+
+document.getElementById('btn-start').addEventListener('click', () => {
+  if (activeMode === 'match') { initMatch(); showScreen('match'); }
+  if (activeMode === 'sort')  { initSort();  showScreen('sort');  }
+  if (activeMode === 'quiz')  { initQuiz();  showScreen('quiz');  }
+});
+
+/* ════════════════════════════════════════════════════════════
+   GAME 1 – INGREDIENT MATCH
+   ════════════════════════════════════════════════════════════ */
+function initMatch() {
+  matchScore = 0;
+  const ingredientList = document.getElementById('ingredient-list');
+  const concernList    = document.getElementById('concern-list');
+  ingredientList.innerHTML = '';
+  concernList.innerHTML    = '';
+
+  // shuffle ingredients
+  const shuffled = [...MATCH_DATA].sort(() => Math.random() - 0.5);
+
+  shuffled.forEach(item => {
+    const chip = document.createElement('div');
+    chip.className   = 'ingredient-chip';
+    chip.textContent = item.ingredient;
+    chip.draggable   = true;
+    chip.dataset.ingredient = item.ingredient;
+
+    chip.addEventListener('dragstart', e => {
+      e.dataTransfer.setData('text/plain', item.ingredient);
+      chip.classList.add('dragging');
+    });
+    chip.addEventListener('dragend', () => chip.classList.remove('dragging'));
+    // click-to-select fallback
+    chip.addEventListener('click', () => {
+      const sel = ingredientList.querySelector('.ingredient-chip.selected-click');
+      if (sel) sel.classList.remove('selected-click');
+      if (sel === chip) return;
+      chip.classList.add('selected-click');
+    });
+
+    ingredientList.appendChild(chip);
+  });
+
+  MATCH_DATA.forEach(item => {
+    const slot = document.createElement('div');
+    slot.className = 'concern-slot';
+    slot.dataset.concern = item.concern;
+    slot.dataset.answer  = item.ingredient;
+
+    slot.innerHTML = `<div class="concern-name">${item.concern}</div>
+                      <div class="concern-hint">${item.hint}</div>`;
+
+    slot.addEventListener('dragover', e => {
+      e.preventDefault();
+      slot.classList.add('drag-over');
+    });
+    slot.addEventListener('dragleave', () => slot.classList.remove('drag-over'));
+    slot.addEventListener('drop', e => {
+      e.preventDefault();
+      slot.classList.remove('drag-over');
+      const ing = e.dataTransfer.getData('text/plain');
+      handleMatchDrop(slot, ing);
+    });
+    // click fallback
+    slot.addEventListener('click', () => {
+      const sel = ingredientList.querySelector('.ingredient-chip.selected-click');
+      if (sel) {
+        handleMatchDrop(slot, sel.dataset.ingredient);
+        sel.classList.remove('selected-click');
+      }
+    });
+
+    concernList.appendChild(slot);
+  });
+
+  updateMatchUI();
+}
+
+function handleMatchDrop(slot, ingredient) {
+  if (slot.classList.contains('correct')) return;
+
+  const isCorrect = slot.dataset.answer === ingredient;
+
+  if (isCorrect) {
+    slot.classList.add('correct');
+    slot.innerHTML += `<div class="concern-answer" style="color:var(--correct)">✓ ${ingredient}</div>`;
+    // mark chip as used
+    const chip = document.querySelector(`.ingredient-chip[data-ingredient="${ingredient}"]`);
+    if (chip) chip.classList.add('used');
+    matchScore++;
+    updateMatchUI();
+    if (matchScore === MATCH_DATA.length) {
+      document.getElementById('btn-match-done').disabled = false;
+    }
+  } else {
+    slot.classList.add('wrong');
+    setTimeout(() => slot.classList.remove('wrong'), 400);
+  }
+}
+
+function updateMatchUI() {
+  const pct = (matchScore / MATCH_DATA.length) * 100;
+  document.getElementById('match-progress').style.width = pct + '%';
+  document.getElementById('match-score-nav').textContent = `${matchScore} / ${MATCH_DATA.length} Matched`;
+}
+
+function finishMatch() {
+  totalScore += matchScore * 10;
+  showResults('match');
+}
+
+/* ════════════════════════════════════════════════════════════
+   GAME 2 – ROUTINE SORTER
+   ════════════════════════════════════════════════════════════ */
+let dragSrc = null;
+
+function initSort() {
+  sortScore = 0;
+  const shelf   = document.getElementById('sort-shelf');
+  const routine = document.getElementById('sort-routine');
+  shelf.innerHTML   = '';
+  routine.innerHTML = '';
+
+  const shuffled = [...SORT_PRODUCTS].sort(() => Math.random() - 0.5);
+
+  shuffled.forEach(p => {
+    shelf.appendChild(makeBottleCard(p));
+  });
+
+  document.getElementById('sort-progress').style.width = '0%';
+  document.getElementById('sort-score-nav').textContent = '0 correct';
+}
+
+function makeBottleCard(p) {
+  const card = document.createElement('div');
+  card.className = 'bottle-card';
+  card.draggable  = true;
+  card.dataset.order = p.order;
+
+  card.innerHTML = `
+    <div class="bottle-icon"><div class="stripe"></div></div>
+    <div class="bottle-info">
+      <div class="bottle-name">${p.name}</div>
+      <div class="bottle-type">${p.type}</div>
+    </div>
+    <div class="step-number">—</div>`;
+
+  card.addEventListener('dragstart', e => {
+    dragSrc = card;
+    e.dataTransfer.setData('text/plain', p.order);
+    card.classList.add('dragging');
+  });
+  card.addEventListener('dragend', () => {
+    card.classList.remove('dragging');
+    dragSrc = null;
+  });
+  card.addEventListener('dragover', e => {
+    e.preventDefault();
+    if (dragSrc !== card) card.classList.add('drag-over-top');
+  });
+  card.addEventListener('dragleave', () => card.classList.remove('drag-over-top'));
+  card.addEventListener('drop', e => {
+    e.preventDefault();
+    card.classList.remove('drag-over-top');
+    if (dragSrc && dragSrc !== card) {
+      const parent = card.parentNode;
+      parent.insertBefore(dragSrc, card);
+    }
+  });
+
+  // touch / click to move to routine
+  card.addEventListener('click', () => {
+    const routine = document.getElementById('sort-routine');
+    const shelf   = document.getElementById('sort-shelf');
+    if (card.parentNode === shelf) {
+      routine.appendChild(card);
+    } else {
+      shelf.appendChild(card);
+    }
+    updateStepNumbers();
+  });
+
+  return card;
+}
+
+function updateStepNumbers() {
+  const routine = document.getElementById('sort-routine');
+  Array.from(routine.children).forEach((card, i) => {
+    card.querySelector('.step-number').textContent = i + 1;
+  });
+}
+
+// also allow drop into the routine container itself
+document.addEventListener('DOMContentLoaded', () => {
+  const routine = document.getElementById('sort-routine');
+  routine.addEventListener('dragover', e => e.preventDefault());
+  routine.addEventListener('drop', e => {
+    e.preventDefault();
+    if (dragSrc) {
+      routine.appendChild(dragSrc);
+      updateStepNumbers();
+    }
+  });
+});
+
+function checkSort() {
+  const routine = document.getElementById('sort-routine');
+  const cards   = Array.from(routine.children);
+  sortScore = 0;
+
+  cards.forEach((card, i) => {
+    const expected = i + 1;
+    const actual   = parseInt(card.dataset.order, 10);
+    if (actual === expected) {
+      sortScore++;
+      card.style.borderColor = 'var(--correct)';
+      card.style.background  = '#edf4f0';
+    } else {
+      card.style.borderColor = 'var(--wrong)';
+      card.style.background  = '#f9eded';
+    }
+  });
+
+  const pct = cards.length > 0 ? (sortScore / SORT_PRODUCTS.length) * 100 : 0;
+  document.getElementById('sort-progress').style.width = pct + '%';
+  document.getElementById('sort-score-nav').textContent = `${sortScore} / ${SORT_PRODUCTS.length} correct`;
+
+  // change button to "See Results" if at least some placed
+  const btn = document.getElementById('btn-sort-check');
+  if (cards.length === SORT_PRODUCTS.length) {
+    btn.textContent = 'See Results';
+    btn.onclick = () => { totalScore += sortScore * 10; showResults('sort'); };
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   GAME 3 – INGREDIENT QUIZ
+   ════════════════════════════════════════════════════════════ */
+function initQuiz() {
+  quizScore    = 0;
+  quizIndex    = 0;
+  quizAnswered = new Array(10).fill(null);
+  renderQuestion();
+  renderScoreBar();
+}
+
+function renderQuestion() {
+  const q = QUIZ_QUESTIONS[quizIndex];
+  document.getElementById('quiz-counter').textContent  = `Question ${quizIndex + 1} of ${QUIZ_QUESTIONS.length}`;
+  document.getElementById('quiz-score-tag').textContent = `Score: ${quizScore}`;
+  document.getElementById('quiz-question').textContent  = q.q;
+  document.getElementById('quiz-product').textContent   = q.product;
+  document.getElementById('quiz-feedback').textContent  = '';
+  document.getElementById('quiz-progress').style.width  = ((quizIndex + 1) / QUIZ_QUESTIONS.length * 100) + '%';
+  document.getElementById('btn-quiz-next').disabled     = true;
+
+  const opts = document.getElementById('quiz-options');
+  opts.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.textContent = opt;
+    btn.addEventListener('click', () => answerQuiz(i, btn));
+    opts.appendChild(btn);
+  });
+}
+
+function answerQuiz(chosen, btn) {
+  const q    = QUIZ_QUESTIONS[quizIndex];
+  const isOk = chosen === q.answer;
+
+  // disable all options
+  document.querySelectorAll('.quiz-opt').forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.answer) b.classList.add('correct');
+    if (i === chosen && !isOk) b.classList.add('wrong');
+  });
+
+  quizAnswered[quizIndex] = isOk;
+  if (isOk) quizScore++;
+
+  document.getElementById('quiz-feedback').textContent = q.fact;
+  document.getElementById('btn-quiz-next').disabled    = false;
+  document.getElementById('quiz-score-tag').textContent = `Score: ${quizScore}`;
+
+  renderScoreBar();
+}
+
+function nextQuestion() {
+  quizIndex++;
+  if (quizIndex >= QUIZ_QUESTIONS.length) {
+    totalScore += quizScore * 10;
+    showResults('quiz');
+  } else {
+    renderQuestion();
+    renderScoreBar();
+  }
+}
+
+function renderScoreBar() {
+  const bar = document.getElementById('quiz-score-bar');
+  bar.innerHTML = '';
+  QUIZ_QUESTIONS.forEach((_, i) => {
+    const pip = document.createElement('div');
+    pip.className = 'score-pip';
+    if (quizAnswered[i] === true)  pip.classList.add('correct');
+    if (quizAnswered[i] === false) pip.classList.add('wrong');
+    bar.appendChild(pip);
+  });
+}
+
+/* ════════════════════════════════════════════════════════════
+   RESULTS
+   ════════════════════════════════════════════════════════════ */
+function showResults(fromMode) {
+  let max, actual;
+  if (fromMode === 'match') { max = 80;  actual = matchScore * 10; }
+  if (fromMode === 'sort')  { max = 60;  actual = sortScore  * 10; }
+  if (fromMode === 'quiz')  { max = 100; actual = quizScore  * 10; }
+
+  const pct = Math.round((actual / max) * 100);
+
+  document.getElementById('result-score').textContent = pct + '%';
+  document.getElementById('result-label').textContent  = `${actual} / ${max} Points`;
+
+  let badge, recs;
+  if (pct >= 90) {
+    badge = 'Formulation Expert';
+    recs  = RECOMMENDATIONS.slice(0, 3);
+  } else if (pct >= 65) {
+    badge = 'Ingredient Specialist';
+    recs  = RECOMMENDATIONS.slice(1, 4);
+  } else if (pct >= 40) {
+    badge = 'Curious Formulator';
+    recs  = RECOMMENDATIONS.slice(2, 5);
+  } else {
+    badge = 'Skincare Explorer';
+    recs  = RECOMMENDATIONS.slice(3, 6);
+  }
+
+  document.getElementById('result-badge').textContent = badge;
+
+  const list = document.getElementById('result-recs-list');
+  list.innerHTML = '';
+  recs.forEach(r => {
+    list.innerHTML += `<div class="rec-row">
+      <div class="rec-dot"></div>
+      <div><div class="rec-text">${r.name}</div><div class="rec-sub">${r.sub}</div></div>
+    </div>`;
+  });
+
+  showScreen('results');
+}
+
+function shareResult() {
+  const badge = document.getElementById('result-badge').textContent;
+  const score = document.getElementById('result-score').textContent;
+  const text  = `I scored ${score} on The Ordinary Ingredient Lab — earning the badge: "${badge}". How well do you know your actives?`;
+  if (navigator.share) {
+    navigator.share({ title: 'The Ordinary — Ingredient Lab', text });
+  } else {
+    navigator.clipboard.writeText(text).then(() => alert('Result copied to clipboard!'));
+  }
+}
+</script>
+</body>
+</html>
